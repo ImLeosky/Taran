@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Taran - Control de Teatro</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="global-controls">
+        <button id="btn-importar">Importar Proyecto (.json)</button>
+        <button id="btn-exportar">Exportar Proyecto (.json)</button>
+        <div class="separator"></div>
+        <button id="btn-load-pistas">+ Cargar Pistas</button>
+        <button id="btn-load-texto">+ Cargar Guión</button>
+        <button id="btn-show-add-light-modal">+ Añadir Luz</button>
+        <button id="btn-show-add-text-cue">+ Añadir Texto Clave</button>
+    </div>
+
+    <div class="container">
+        <div class="panel pistas-panel">
+            <h3>Pistas de Sonido</h3>
+            <ul id="pistas-list"></ul>
+        </div>
+
+        <div class="panel texto-panel">
+            <h3>Guión</h3>
+            <textarea id="texto-editor" placeholder="Carga o escribe tu guión aquí..."></textarea>
+        </div>
+
+        <div class="panel luces-panel">
+            <h3>Luces</h3>
+            <div id="luces-container"></div>
+        </div>
+
+        <div class="panel timeline-panel">
+            <div class="timeline-header">
+                <h3>Timeline</h3>
+                <div class="timeline-controls">
+                    <button id="btn-add-lane">+ Carril</button>
+                    <button id="btn-remove-lane">- Carril</button>
+                </div>
+            </div>
+            <div id="timeline-lanes-container"></div>
+        </div>
+    </div>
+
+    <div id="modal-add-light" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Añadir Nueva Luz</h3>
+            <input type="text" id="input-new-light-name" placeholder="Nombre de la luz">
+            <button id="btn-save-new-light">Guardar</button>
+            <button class="btn-cancel-modal">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modal-add-text-cue" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Añadir/Editar Texto Clave</h3>
+            <textarea id="input-text-cue-content" placeholder="Escribe tu nota aquí..."></textarea>
+            <button id="btn-save-text-cue">Guardar</button>
+            <button class="btn-cancel-modal">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modal-reenlazar" class="modal-overlay">
+        <!-- Contenido del modal de re-enlazar (no cambia) -->
+    </div>
+
+    <script type="module" src="./renderer.js"></script>
+</body>
+
+</html>
