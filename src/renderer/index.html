@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Taran - Control de Teatro</title>
+    <!-- CSS de Trix Editor -->
+    <link rel="stylesheet" type="text/css" href="../../node_modules/trix/dist/trix.css">
     <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -25,8 +27,16 @@
         </div>
 
         <div class="panel texto-panel">
-            <h3>Guión</h3>
-            <textarea id="texto-editor" placeholder="Carga o escribe tu guión aquí..."></textarea>
+            <div class="guion-header">
+                <h3>Guión</h3>
+                <div class="font-controls">
+                    <label for="font-size-slider">Tamaño:</label>
+                    <input type="range" id="font-size-slider" min="12" max="24" value="16" step="1">
+                    <span id="font-size-value">16px</span>
+                </div>
+            </div>
+            <input id="trix-input" type="hidden" name="content">
+            <trix-editor input="trix-input" class="trix-content"></trix-editor>
         </div>
 
         <div class="panel luces-panel">
@@ -46,6 +56,7 @@
         </div>
     </div>
 
+    <!-- Modales -->
     <div id="modal-add-light" class="modal-overlay">
         <div class="modal-content">
             <h3>Añadir Nueva Luz</h3>
@@ -54,7 +65,6 @@
             <button class="btn-cancel-modal">Cancelar</button>
         </div>
     </div>
-
     <div id="modal-add-text-cue" class="modal-overlay">
         <div class="modal-content">
             <h3>Añadir/Editar Texto Clave</h3>
@@ -63,11 +73,11 @@
             <button class="btn-cancel-modal">Cancelar</button>
         </div>
     </div>
-
     <div id="modal-reenlazar" class="modal-overlay">
-        <!-- Contenido del modal de re-enlazar (no cambia) -->
+        <!-- Contenido de este modal se genera dinámicamente -->
     </div>
 
+    <script type="text/javascript" src="../../node_modules/trix/dist/trix.umd.min.js"></script>
     <script type="module" src="./renderer.js"></script>
 </body>
 

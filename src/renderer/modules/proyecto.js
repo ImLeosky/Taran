@@ -1,47 +1,55 @@
 export function initializeProyecto(state, audioMap, elements, renderers) {
     /**
      * Carga de forma segura un nuevo estado en la aplicación.
-     * Esta función es crítica y ha sido reescrita para ser robusta.
      * @param {object} newState El objeto de estado cargado desde un archivo JSON.
      */
     async function cargarEstado(newState) {
-        // 1. Limpiar completamente el estado actual
+        // 1. Crear una estructura de estado por defecto para fusionar y evitar errores
+        const defaultState = {
+            pistas: [],
+            luces: [],
+            cues: [],
+            guion: "",
+            timelineLanes: [
+                { id: `lane-${Date.now()}-1`, name: "Carril 1" },
+                { id: `lane-${Date.now()}-2`, name: "Carril 2" },
+                { id: `lane-${Date.now()}-3`, name: "Carril 3" },
+            ]
+        };
+
+        // 2. Fusionar el estado cargado con el por defecto.
+        const finalState = { ...defaultState, ...newState };
+
+        // 3. Limpiar completamente el estado global actual
         state.pistas.length = 0;
         state.luces.length = 0;
         state.cues.length = 0;
         state.timelineLanes.length = 0;
         Object.keys(audioMap).forEach(key => delete audioMap[key]);
 
-        // 2. Poblar el estado con los nuevos datos, proveyendo valores por defecto para evitar errores
-        if (newState.pistas) newState.pistas.forEach(p => state.pistas.push(p));
-        if (newState.luces) newState.luces.forEach(l => state.luces.push(l));
-        
-        // Retrocompatibilidad para cues antiguos que no tenían width o locked
-        if (newState.cues) {
-            newState.cues.forEach(c => {
-                c.width = c.width || 150;
-                c.locked = c.locked || false;
-                state.cues.push(c);
-            });
-        }
-        
-        state.guion = newState.guion || "";
+        // 4. Poblar el estado global con los datos validados
+        finalState.pistas.forEach(p => state.pistas.push(p));
+        finalState.luces.forEach(l => state.luces.push(l));
 
-        // Retrocompatibilidad para proyectos que guardaban los carriles como un número
-        if (typeof newState.timelineLanes === 'number') {
-            for (let i = 0; i < newState.timelineLanes; i++) {
+        // Retrocompatibilidad para cues
+        finalState.cues.forEach(c => {
+            c.width = c.width || 150;
+            c.locked = c.locked || false;
+            state.cues.push(c);
+        });
+
+        state.guion = finalState.guion;
+
+        // Retrocompatibilidad para carriles
+        if (typeof finalState.timelineLanes === 'number') {
+            for (let i = 0; i < finalState.timelineLanes; i++) {
                 state.timelineLanes.push({ id: `lane-${Date.now()}-${i}`, name: `Carril ${i + 1}` });
             }
-        } else if (newState.timelineLanes && Array.isArray(newState.timelineLanes)) {
-            newState.timelineLanes.forEach(l => state.timelineLanes.push(l));
         } else {
-             // Default si la propiedad no existe en el archivo
-            for (let i = 0; i < 3; i++) {
-                state.timelineLanes.push({ id: `lane-${Date.now()}-${i}`, name: `Carril ${i + 1}` });
-            }
+            finalState.timelineLanes.forEach(l => state.timelineLanes.push(l));
         }
 
-        // 3. Reconstruir objetos complejos como los elementos de Audio
+        // 5. Reconstruir objetos Audio
         for (const pista of state.pistas) {
             const audio = new Audio(pista.ruta);
             audio.onpause = () => {
@@ -55,24 +63,19 @@ export function initializeProyecto(state, audioMap, elements, renderers) {
             audioMap[pista.id] = audio;
         }
 
-        // 4. Actualizar toda la UI con el nuevo estado
-        elements.textoEditor.value = state.guion;
+        // 6. Actualizar toda la UI con el nuevo estado
+        elements.textoEditor.editor.loadHTML(state.guion); // Usar API de Trix para cargar
         renderers.renderPistas(state, audioMap, elements);
         renderers.renderLuces(state, elements);
         renderers.renderTimeline(state, elements);
     }
 
-    // Listener para el botón de exportar
     elements.btnExportar.addEventListener('click', async () => {
-        state.guion = elements.textoEditor.value; // Asegurarse de que el guión actual se guarde
-        const dataJSON = JSON.stringify(state, null, 2); // 'null, 2' formatea el JSON para que sea legible
-        const result = await window.electronAPI.saveProject(dataJSON);
-        if (result.success) {
-            console.log("Proyecto guardado en:", result.path);
-        }
+        state.guion = elements.trixInput.value; // Guardar el contenido HTML de Trix
+        const dataJSON = JSON.stringify(state, null, 2);
+        await window.electronAPI.saveProject(dataJSON);
     });
 
-    // Listener para el botón de importar
     elements.btnImportar.addEventListener('click', async () => {
         const result = await window.electronAPI.openProject();
         if (result.success && result.data) {
@@ -86,12 +89,13 @@ export function initializeProyecto(state, audioMap, elements, renderers) {
         }
     });
 
-    // Listener para el botón de cargar guión
     elements.btnLoadTexto.addEventListener('click', async () => {
         const content = await window.electronAPI.openTextFile();
         if (content !== null) {
-            elements.textoEditor.value = content;
-            state.guion = content; // Actualizar el estado también
+            // Para Trix, es mejor tratar un .txt como preformateado para mantener saltos de línea
+            const htmlContent = `<pre>${content}</pre>`;
+            elements.textoEditor.editor.loadHTML(htmlContent);
+            state.guion = htmlContent; // Actualizar el estado también
         }
     });
 }

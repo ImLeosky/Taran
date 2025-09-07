@@ -89,6 +89,9 @@ h3 {
     margin-top: 0;
     padding-bottom: 10px;
     font-weight: 500;
+}
+
+.panel>h3 {
     border-bottom: 1px solid var(--bg-light);
 }
 
@@ -185,19 +188,6 @@ button:hover {
     opacity: 0.5;
 }
 
-#texto-editor {
-    width: 100%;
-    flex-grow: 1;
-    background-color: var(--bg-dark);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
-    padding: 10px;
-    font-size: 1em;
-    box-sizing: border-box;
-    resize: none;
-    border-radius: 5px;
-}
-
 .luces-panel h3 {
     margin-bottom: 10px;
     border: none;
@@ -286,6 +276,7 @@ button:hover {
     border-radius: 5px;
     min-width: 1500px;
     flex-grow: 1;
+    flex-shrink: 0;
 }
 
 .timeline-lane.drag-over {
@@ -312,9 +303,7 @@ button:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    /* <-- FIX: Esto permite que el ellipsis funcione en un contenedor flex */
     white-space: nowrap;
-    /* Asegura que el texto no intente hacer un salto de línea */
 }
 
 .timeline-item.sound {
@@ -426,4 +415,73 @@ button:hover {
 
 .modal-content button {
     margin: 0 5px;
+}
+
+.guion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--bg-light);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.guion-header h3 {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.font-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+#font-size-slider {
+    width: 100px;
+}
+
+#font-size-value {
+    min-width: 40px;
+    text-align: right;
+}
+
+.texto-panel {
+    padding: 15px 15px 5px 15px;
+}
+
+trix-toolbar .trix-button-group {
+    background-color: var(--bg-light);
+    border-color: var(--border-color);
+}
+
+trix-toolbar .trix-button {
+    background-color: var(--bg-light);
+    color: var(--text-color);
+}
+
+trix-toolbar .trix-button:not(:disabled):hover {
+    background-color: var(--bg-dark);
+}
+
+trix-toolbar .trix-button.trix-active {
+    background-color: var(--primary-color);
+}
+
+trix-editor {
+    background-color: var(--bg-dark);
+    color: var(--text-color);
+    border-radius: 5px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+trix-editor:focus {
+    border-color: var(--primary-color);
+}
+
+trix-editor h1 {
+    color: var(--accent-cyan);
 }
