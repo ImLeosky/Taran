@@ -15,6 +15,7 @@
         <button id="btn-exportar">Exportar Proyecto (.json)</button>
         <div class="separator"></div>
         <button id="btn-load-pistas">+ Cargar Pistas</button>
+        <button id="btn-reconnect-pistas">🔗 Buscar Pistas en Carpeta</button>
         <button id="btn-load-texto">+ Cargar Guión</button>
         <button id="btn-show-add-light-modal">+ Añadir Luz</button>
         <button id="btn-show-add-text-cue">+ Añadir Texto Clave</button>
@@ -69,6 +70,33 @@
         <div class="modal-content">
             <h3>Añadir/Editar Texto Clave</h3>
             <textarea id="input-text-cue-content" placeholder="Escribe tu nota aquí..."></textarea>
+            
+            <div class="color-selector">
+                <label>Color de Fondo:</label>
+                <div class="color-options">
+                    <label class="color-option-wrapper">
+                        <input type="radio" name="text-cue-color" value="cyan" checked>
+                        <span class="color-dot color-cyan" title="Cian"></span>
+                    </label>
+                    <label class="color-option-wrapper">
+                        <input type="radio" name="text-cue-color" value="purple">
+                        <span class="color-dot color-purple" title="Morado"></span>
+                    </label>
+                    <label class="color-option-wrapper">
+                        <input type="radio" name="text-cue-color" value="orange">
+                        <span class="color-dot color-orange" title="Naranja"></span>
+                    </label>
+                    <label class="color-option-wrapper">
+                        <input type="radio" name="text-cue-color" value="red">
+                        <span class="color-dot color-red" title="Rojo"></span>
+                    </label>
+                    <label class="color-option-wrapper">
+                        <input type="radio" name="text-cue-color" value="green">
+                        <span class="color-dot color-green" title="Verde"></span>
+                    </label>
+                </div>
+            </div>
+
             <button id="btn-save-text-cue">Guardar</button>
             <button class="btn-cancel-modal">Cancelar</button>
         </div>

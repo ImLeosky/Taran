@@ -51,15 +51,23 @@ export function initializeProyecto(state, audioMap, elements, renderers) {
 
         // 5. Reconstruir objetos Audio
         for (const pista of state.pistas) {
+            // Verificar si el archivo existe en el sistema local
+            const existe = await window.electronAPI.pathExists(pista.ruta);
+            pista.noEncontrado = !existe;
+
             const audio = new Audio(pista.ruta);
-            audio.onpause = () => {
-                const btn = elements.pistasList.querySelector(`[data-id="${pista.id}"] .play-pause-btn`);
-                if (btn) btn.textContent = '▶';
-            };
-            audio.onplay = () => {
-                const btn = elements.pistasList.querySelector(`[data-id="${pista.id}"] .play-pause-btn`);
-                if (btn) btn.textContent = '⏸';
-            };
+            if (renderers.setupAudioEvents) {
+                renderers.setupAudioEvents(audio, pista.id);
+            } else {
+                audio.onpause = () => {
+                    const btn = elements.pistasList.querySelector(`[data-id="${pista.id}"] .play-pause-btn`);
+                    if (btn) btn.textContent = '▶';
+                };
+                audio.onplay = () => {
+                    const btn = elements.pistasList.querySelector(`[data-id="${pista.id}"] .play-pause-btn`);
+                    if (btn) btn.textContent = '⏸';
+                };
+            }
             audioMap[pista.id] = audio;
         }
 
@@ -89,13 +97,53 @@ export function initializeProyecto(state, audioMap, elements, renderers) {
         }
     });
 
+    function parseMarkdown(md) {
+        let html = md.replace(/\r\n/g, '\n');
+
+        // Títulos: # Título -> <h1>Título</h1>
+        html = html.replace(/^#\s+(.+)$/gm, '<h1>$1</h1>');
+        html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+        html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+
+        // Negrita: **texto** o __texto__ -> <strong>texto</strong>
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+
+        // Cursiva: *texto* o _texto_ -> <em>texto</em>
+        html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
+
+        // Convertir cada línea en divs para Trix
+        html = html.split('\n').map(line => {
+            const trimmed = line.trim();
+            if (trimmed === '') return '<div><br></div>';
+            if (/^<(h1|h2|h3)/.test(trimmed)) return trimmed;
+            return `<div>${trimmed}</div>`;
+        }).join('');
+
+        return html;
+    }
+
     elements.btnLoadTexto.addEventListener('click', async () => {
-        const content = await window.electronAPI.openTextFile();
-        if (content !== null) {
-            // Para Trix, es mejor tratar un .txt como preformateado para mantener saltos de línea
-            const htmlContent = `<pre>${content}</pre>`;
+        const result = await window.electronAPI.openTextFile();
+        if (result && result.success) {
+            const { content, filePath } = result;
+            const extension = filePath.split('.').pop().toLowerCase();
+            
+            let htmlContent = '';
+            if (extension === 'html' || extension === 'htm') {
+                htmlContent = content; // Cargar HTML nativo con todas sus negritas y estilos
+            } else if (extension === 'md') {
+                htmlContent = parseMarkdown(content); // Parsear negritas, cursivas y títulos de markdown
+            } else {
+                // Texto plano (.txt): conservar saltos de línea con divs, en tipografía proporcional
+                htmlContent = content.split('\n').map(line => `<div>${line.trim() || '<br>'}</div>`).join('');
+            }
+            
             elements.textoEditor.editor.loadHTML(htmlContent);
             state.guion = htmlContent; // Actualizar el estado también
         }
     });
+
+    return { cargarEstado };
 }
